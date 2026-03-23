@@ -1,0 +1,1449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stub Market — MLB The Show 26</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0a0c0f;
+    --surface: #11141a;
+    --surface2: #181c24;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --text: #e8eaf0;
+    --muted: #6b7280;
+    --accent: #c8f135;
+    --accent2: #3dffa0;
+    --red: #ff5c5c;
+    --amber: #ffb347;
+    --blue: #4da6ff;
+    --font-display: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+    --font-mono: 'DM Mono', monospace;
+  }
+  body { background: var(--bg); color: var(--text); font-family: var(--font-body); font-size: 14px; min-height: 100vh; }
+  body::before {
+    content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background-image: linear-gradient(rgba(200,241,53,0.025) 1px, transparent 1px), linear-gradient(90deg, rgba(200,241,53,0.025) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+
+  /* ── Nav tabs ── */
+  .nav { position: relative; z-index: 10; display: flex; align-items: center; gap: 0; border-bottom: 1px solid var(--border); background: var(--surface); padding: 0 24px; }
+  .nav-brand { font-family: var(--font-display); font-size: 18px; font-weight: 800; color: var(--text); padding: 16px 24px 16px 0; margin-right: 8px; border-right: 1px solid var(--border); }
+  .nav-brand span { color: var(--accent); }
+  .tab { padding: 16px 20px; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; transition: color 0.15s, border-color 0.15s; user-select: none; }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .nav-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+  .stub-pill { font-family: var(--font-mono); font-size: 13px; color: var(--accent); background: rgba(200,241,53,0.08); border: 1px solid rgba(200,241,53,0.2); border-radius: 20px; padding: 5px 14px; }
+
+  /* ── Pages ── */
+  .page { display: none; position: relative; z-index: 1; }
+  .page.active { display: block; }
+  .container { max-width: 1200px; margin: 0 auto; padding: 28px 24px; }
+
+  /* ── Shared panel ── */
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; margin-bottom: 16px; }
+  .panel-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; border-bottom: 1px solid var(--border); }
+  .panel-title { font-family: var(--font-display); font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+  .badge { font-family: var(--font-mono); font-size: 10px; padding: 3px 10px; border-radius: 20px; }
+  .badge-green { background: rgba(61,255,160,0.1); color: var(--accent2); border: 1px solid rgba(61,255,160,0.2); }
+  .badge-amber { background: rgba(255,179,71,0.1); color: var(--amber); border: 1px solid rgba(255,179,71,0.2); }
+  .badge-blue { background: rgba(77,166,255,0.1); color: var(--blue); border: 1px solid rgba(77,166,255,0.2); }
+
+  /* ── Stats row ── */
+  .stats-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; margin-bottom: 20px; }
+  .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; position: relative; overflow: hidden; }
+  .stat-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; border-radius: 12px 12px 0 0; }
+  .stat-card.green::before { background: var(--accent2); }
+  .stat-card.red::before { background: var(--red); }
+  .stat-card.blue::before { background: var(--blue); }
+  .stat-card.amber::before { background: var(--amber); }
+  .stat-label { font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .stat-value { font-family: var(--font-mono); font-size: 22px; font-weight: 500; line-height: 1; }
+  .stat-card.green .stat-value { color: var(--accent2); }
+  .stat-card.red .stat-value { color: var(--red); }
+  .stat-card.blue .stat-value { color: var(--blue); }
+  .stat-card.amber .stat-value { color: var(--amber); }
+  .stat-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+  /* ── Forms ── */
+  .filters { display: flex; gap: 10px; flex-wrap: wrap; padding: 14px 20px; border-bottom: 1px solid var(--border); align-items: flex-end; }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label { font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+  .field input, .field select { background: var(--surface2); border: 1px solid var(--border2); border-radius: 8px; color: var(--text); font-family: var(--font-mono); font-size: 12px; padding: 8px 11px; outline: none; transition: border-color 0.2s; }
+  .field input:focus, .field select:focus { border-color: rgba(200,241,53,0.4); }
+  .field select option { background: var(--surface2); }
+  .field input { width: 120px; }
+  .field.wide input { width: 180px; }
+  .btn { border-radius: 8px; font-family: var(--font-display); font-size: 12px; font-weight: 700; padding: 8px 16px; cursor: pointer; transition: opacity 0.15s, transform 0.1s; border: none; white-space: nowrap; }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary { background: var(--accent); color: #0a0c0f; }
+  .btn-primary:hover { opacity: 0.88; }
+  .btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--border2); }
+  .btn-ghost:hover { color: var(--text); border-color: var(--border2); }
+  .btn-scan { background: var(--blue); color: #0a0c0f; }
+  .btn-scan:hover { opacity: 0.88; }
+
+  /* ── Listings table ── */
+  .tbl-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th { font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); text-align: left; padding: 10px 16px; border-bottom: 1px solid var(--border); background: var(--surface); position: sticky; top: 0; z-index: 2; }
+  th.r { text-align: right; }
+  td { padding: 11px 16px; border-bottom: 1px solid var(--border); font-family: var(--font-mono); font-size: 12px; vertical-align: middle; }
+  td.r { text-align: right; }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr { transition: background 0.12s; }
+  tbody tr:hover { background: var(--surface2); }
+  .player-img { width: 36px; height: 36px; border-radius: 6px; object-fit: cover; background: var(--surface2); }
+  .player-name { font-family: var(--font-body); font-weight: 500; font-size: 13px; }
+  .player-meta { font-size: 10px; color: var(--muted); margin-top: 1px; }
+  .rarity-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
+  .spread-good { color: var(--accent2); }
+  .spread-ok   { color: var(--amber); }
+  .spread-bad  { color: var(--red); }
+
+  /* ── Pagination ── */
+  .pagination { display: flex; align-items: center; justify-content: space-between; padding: 12px 20px; border-top: 1px solid var(--border); }
+  .page-info { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+  .page-btns { display: flex; gap: 8px; }
+  .page-btn { background: var(--surface2); border: 1px solid var(--border2); border-radius: 7px; color: var(--text); font-family: var(--font-mono); font-size: 11px; padding: 6px 14px; cursor: pointer; transition: border-color 0.15s; }
+  .page-btn:hover { border-color: rgba(200,241,53,0.3); color: var(--accent); }
+  .page-btn:disabled { opacity: 0.3; cursor: default; }
+
+  /* ── Loading / empty ── */
+  .loading { padding: 48px; text-align: center; color: var(--muted); font-family: var(--font-mono); font-size: 12px; }
+  .spinner { display: inline-block; width: 18px; height: 18px; border: 2px solid var(--border2); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.7s linear infinite; margin-right: 10px; vertical-align: middle; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .empty-msg { padding: 40px; text-align: center; color: var(--muted); font-family: var(--font-mono); font-size: 12px; }
+
+  /* ── Trade log (page 2) ── */
+  .add-form { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr auto; gap: 10px; padding: 16px 20px; border-bottom: 1px solid var(--border); align-items: flex-end; }
+  .btn-add { background: var(--accent); color: #0a0c0f; border: none; border-radius: 8px; font-family: var(--font-display); font-size: 12px; font-weight: 700; padding: 9px 16px; cursor: pointer; transition: opacity 0.15s; align-self: flex-end; }
+  .btn-add:hover { opacity: 0.88; }
+  .tax-note { padding: 7px 20px; font-family: var(--font-mono); font-size: 10px; color: var(--muted); background: rgba(255,179,71,0.04); border-bottom: 1px solid var(--border); }
+  .tax-note span { color: var(--amber); }
+  .profit-positive { color: var(--accent2); }
+  .profit-negative { color: var(--red); }
+  .btn-delete { background: none; border: 1px solid transparent; color: var(--muted); border-radius: 6px; cursor: pointer; padding: 4px 8px; font-size: 11px; transition: all 0.15s; }
+  .btn-delete:hover { border-color: var(--red); color: var(--red); }
+
+  /* ── Analyzer sidebar ── */
+  .two-col { display: grid; grid-template-columns: 1fr 320px; gap: 16px; align-items: start; }
+  .analyzer-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 16px 20px; border-bottom: 1px solid var(--border); }
+  .analyzer-result { padding: 14px 20px; }
+  .ar-row { display: flex; justify-content: space-between; padding: 5px 0; font-family: var(--font-mono); font-size: 11px; }
+  .ar-label { color: var(--muted); }
+  .ar-divider { height: 1px; background: var(--border); margin: 8px 0; }
+  .ar-total { font-size: 13px; }
+
+  /* ── Flip scanner highlight ── */
+  tr.flip-candidate td { background: rgba(61,255,160,0.04); }
+  .flip-tag { background: rgba(61,255,160,0.1); color: var(--accent2); border: 1px solid rgba(61,255,160,0.2); border-radius: 4px; font-size: 9px; padding: 2px 7px; font-family: var(--font-mono); margin-left: 6px; }
+
+  /* ── Win rate ring ── */
+  .winrate-wrap { padding: 20px; display: flex; align-items: center; gap: 20px; }
+  .ring-container { position: relative; width: 76px; height: 76px; flex-shrink: 0; }
+  #winRing { transform: rotate(-90deg); width: 76px; height: 76px; }
+  .ring-label { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .ring-pct { font-family: var(--font-mono); font-size: 15px; font-weight: 500; color: var(--accent); line-height: 1; }
+  .ring-sub { font-family: var(--font-mono); font-size: 9px; color: var(--muted); margin-top: 2px; }
+  .wr-stats { flex: 1; display: flex; flex-direction: column; gap: 7px; }
+  .wr-row { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 11px; }
+  .wr-label { color: var(--muted); }
+
+  /* ── Chart ── */
+  .chart-wrap { padding: 16px 20px; height: 180px; position: relative; }
+
+  th.sortable { cursor: pointer; user-select: none; }
+  th.sortable:hover { color: var(--text); }
+  .sort-ind { color: var(--accent); font-size: 10px; }
+
+  @media (max-width: 800px) {
+    .two-col { grid-template-columns: 1fr; }
+    .stats-grid { grid-template-columns: repeat(2,1fr); }
+    .add-form { grid-template-columns: 1fr 1fr; }
+  }
+
+  /* ── Card detail drawer ── */
+  .drawer-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 100;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s;
+  }
+  .drawer-overlay.open { opacity: 1; pointer-events: all; }
+  .drawer {
+    position: fixed; top: 0; right: 0; bottom: 0; width: 480px; max-width: 100vw;
+    background: var(--surface); border-left: 1px solid var(--border2);
+    z-index: 101; display: flex; flex-direction: column;
+    transform: translateX(100%); transition: transform 0.25s cubic-bezier(0.4,0,0.2,1);
+    overflow: hidden;
+  }
+  .drawer.open { transform: translateX(0); }
+  .drawer-head {
+    display: flex; align-items: center; gap: 14px; padding: 18px 20px;
+    border-bottom: 1px solid var(--border); flex-shrink: 0;
+  }
+  .drawer-img { width: 52px; height: 52px; border-radius: 8px; object-fit: cover; background: var(--surface2); flex-shrink:0; }
+  .drawer-title { font-family: var(--font-display); font-size: 17px; font-weight: 800; line-height: 1.1; }
+  .drawer-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
+  .drawer-close {
+    margin-left: auto; background: none; border: 1px solid var(--border2); color: var(--muted);
+    border-radius: 7px; padding: 6px 12px; cursor: pointer; font-family: var(--font-mono); font-size: 11px;
+    transition: all 0.15s; flex-shrink:0;
+  }
+  .drawer-close:hover { border-color: var(--red); color: var(--red); }
+  .drawer-body { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+  .drawer-body::-webkit-scrollbar { width: 4px; }
+  .drawer-body::-webkit-scrollbar-track { background: transparent; }
+  .drawer-body::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+  /* analytics grid inside drawer */
+  .d-analytics { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; }
+  .d-stat { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .d-stat-label { font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 5px; }
+  .d-stat-value { font-family: var(--font-mono); font-size: 17px; font-weight: 500; }
+  .d-stat-sub { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+  .drawer-section-title { font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+  .d-chart-wrap { height: 160px; position: relative; }
+  .d-orders { display: flex; flex-direction: column; gap: 0; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .d-order-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 14px; font-family: var(--font-mono); font-size: 11px; border-bottom: 1px solid var(--border); }
+  .d-order-row:last-child { border-bottom: none; }
+  .d-order-row:nth-child(even) { background: rgba(255,255,255,0.02); }
+  .d-order-price { font-weight: 500; }
+  .d-order-date { color: var(--muted); font-size: 10px; }
+  .trend-rising  { color: var(--accent2); }
+  .trend-falling { color: var(--red); }
+  .trend-neutral { color: var(--amber); }
+
+  .drawer-actions { padding: 16px 20px; border-top: 1px solid var(--border); display: flex; gap: 10px; flex-shrink: 0; }
+  .drawer-actions .btn { flex: 1; text-align: center; padding: 10px; }
+  .drawer-loading { display: flex; align-items: center; justify-content: center; padding: 60px 20px; gap: 10px; font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-brand">Stub <span>Market</span></div>
+  <div class="tab active" onclick="switchTab('market')">Live Market</div>
+  <div class="tab" onclick="switchTab('scanner')">Flip Scanner</div>
+  <div class="tab" onclick="switchTab('trades')">Trade Log</div>
+  <div class="tab" onclick="switchTab('review')">Review</div>
+  <div class="nav-right">
+    <span class="stub-pill">P&amp;L: <span id="navPL">+0</span></span>
+  </div>
+</nav>
+
+<!-- ══════════════════ PAGE: LIVE MARKET ══════════════════ -->
+<div id="page-market" class="page active">
+<div class="container">
+
+  <div class="panel">
+    <div class="panel-header">
+      <span class="panel-title">Market Browser</span>
+      <span class="badge badge-blue" id="mktStatus">live</span>
+    </div>
+
+    <div class="filters">
+      <div class="field wide">
+        <label>Search player</label>
+        <input type="text" id="fName" placeholder="e.g. Mike Trout" onkeydown="if(event.key==='Enter')fetchListings(1)">
+      </div>
+      <div class="field">
+        <label>Rarity</label>
+        <select id="fRarity">
+          <option value="">All</option>
+          <option value="diamond">Diamond</option>
+          <option value="gold">Gold</option>
+          <option value="silver">Silver</option>
+          <option value="bronze">Bronze</option>
+          <option value="common">Common</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Position</label>
+        <select id="fPos">
+          <option value="">All</option>
+          <option>SP</option><option>RP</option><option>CP</option>
+          <option>C</option><option>1B</option><option>2B</option>
+          <option>3B</option><option>SS</option>
+          <option>LF</option><option>CF</option><option>RF</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Sort by</label>
+        <select id="fSort">
+          <option value="rank">Rank</option>
+          <option value="best_sell_price">Sell price</option>
+          <option value="best_buy_price">Buy price</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Min sell</label>
+        <input type="number" id="fMinSell" placeholder="0">
+      </div>
+      <div class="field">
+        <label>Max sell</label>
+        <input type="number" id="fMaxSell" placeholder="">
+      </div>
+      <button class="btn btn-primary" onclick="fetchListings(1)">Search</button>
+      <button class="btn btn-ghost" onclick="clearFilters()">Clear</button>
+      <div class="field" style="margin-left:4px">
+        <label>Show</label>
+        <select id="fFlip">
+          <option value="all">All cards</option>
+          <option value="flip">Flips only</option>
+          <option value="noflip">Non-flips only</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th colspan="2">Player</th>
+            <th class="r sortable" data-col="rank"    onclick="sortMkt('rank')">Rank <span class="sort-ind" id="si-rank"></span></th>
+            <th class="r sortable" data-col="buy"     onclick="sortMkt('buy')">Buy order <span class="sort-ind" id="si-buy"></span></th>
+            <th class="r sortable" data-col="sell"    onclick="sortMkt('sell')">Sell listing <span class="sort-ind" id="si-sell"></span></th>
+            <th class="r sortable" data-col="spread"  onclick="sortMkt('spread')">Spread <span class="sort-ind" id="si-spread"></span></th>
+            <th class="r sortable" data-col="margin"  onclick="sortMkt('margin')">Flip margin <span class="sort-ind" id="si-margin"></span></th>
+            <th class="r">Velocity</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="mktBody">
+        </tbody>
+      </table>
+    </div>
+    <div id="mktLoading" class="loading" style="display:none"><span class="spinner"></span>Fetching listings…</div>
+    <div id="mktEmpty" class="empty-msg" style="display:none">No listings found — try adjusting filters.</div>
+
+    <div class="pagination">
+      <span class="page-info" id="mktPageInfo">—</span>
+      <div class="page-btns">
+        <button class="page-btn" id="btnPrev" onclick="changePage(-1)" disabled>← Prev</button>
+        <button class="page-btn" id="btnNext" onclick="changePage(1)" disabled>Next →</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ══════════════════ PAGE: FLIP SCANNER ══════════════════ -->
+<div id="page-scanner" class="page">
+<div class="container">
+
+  <div class="panel">
+    <div class="panel-header">
+      <span class="panel-title">Flip Scanner</span>
+      <span class="badge badge-amber" id="scannerBadge">transaction-based analysis</span>
+    </div>
+
+    <!-- How it works note -->
+    <div style="padding:10px 20px;font-family:var(--font-mono);font-size:11px;color:var(--muted);background:rgba(200,241,53,0.03);border-bottom:1px solid var(--border);line-height:1.7">
+      Analyses <span style="color:var(--accent)">actual completed orders</span> — not just the live spread.
+      Finds the <span style="color:var(--blue)">sell-now floor</span> (20th percentile of recent sales) and the
+      <span style="color:var(--accent2)">listing ceiling</span> (70th percentile).
+      Suggests a specific <b>bid price</b> and <b>list price</b> for every card.
+    </div>
+
+    <div class="filters">
+      <div class="field">
+        <label>Rarity</label>
+        <select id="sRarity">
+          <option value="diamond">Diamond</option>
+          <option value="gold">Gold</option>
+          <option value="silver">Silver</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Min price</label>
+        <input type="number" id="sMinPrice" value="8000" style="width:90px" placeholder="8000">
+      </div>
+      <div class="field">
+        <label>Min profit</label>
+        <input type="number" id="sMinProfit" value="500" style="width:90px">
+      </div>
+      <div class="field">
+        <label>Min ROI %</label>
+        <input type="number" id="sMinROI" value="3" style="width:70px">
+      </div>
+      <div class="field">
+        <label>Pages</label>
+        <input type="number" id="sPages" value="5" min="1" max="20" style="width:60px">
+      </div>
+      <button class="btn btn-scan" onclick="runScanner()">⚡ Scan Now</button>
+    </div>
+
+    <div id="scanLoading" class="loading" style="display:none">
+      <span class="spinner"></span><span id="scanMsg">Scanning…</span>
+    </div>
+    <div id="scanEmpty" class="empty-msg" style="display:none">
+      No opportunities found — try lowering thresholds or scanning more pages.
+    </div>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th colspan="2">Player</th>
+            <th class="r">Bid price</th>
+            <th class="r">List price</th>
+            <th class="r">Net profit</th>
+            <th class="r">ROI</th>
+            <th class="r">Velocity</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="scanBody"></tbody>
+      </table>
+    </div>
+    <div id="scanResults" style="padding:10px 20px;font-family:var(--font-mono);font-size:11px;color:var(--muted);border-top:1px solid var(--border);display:none;"></div>
+  </div>
+
+</div>
+</div>
+
+<!-- ══════════════════ PAGE: TRADE LOG ══════════════════ -->
+<div id="page-trades" class="page">
+<div class="container">
+
+  <div class="stats-grid">
+    <div class="stat-card green"><div class="stat-label">Total profit</div><div class="stat-value" id="statProfit">0</div><div class="stat-sub">after 10% tax</div></div>
+    <div class="stat-card blue"><div class="stat-label">Flips done</div><div class="stat-value" id="statFlips">0</div><div class="stat-sub">completed</div></div>
+    <div class="stat-card amber"><div class="stat-label">Holding cost</div><div class="stat-value" id="statHold">0</div><div class="stat-sub">open positions</div></div>
+    <div class="stat-card red"><div class="stat-label">Tax paid</div><div class="stat-value" id="statTax">0</div><div class="stat-sub">10% on all sales</div></div>
+  </div>
+
+  <div class="two-col">
+    <div>
+      <div class="panel">
+        <div class="panel-header"><span class="panel-title">Trade Log</span><span class="badge badge-green" id="tradeCount">0 trades</span></div>
+        <div class="add-form">
+          <div class="field" style="flex:1"><label>Player</label><input type="text" id="tPlayer" placeholder="Mike Trout 99" style="width:100%"></div>
+          <div class="field"><label>Rarity</label><select id="tRarity"><option>Diamond</option><option>Gold</option><option>Silver</option><option>Bronze</option></select></div>
+          <div class="field"><label>Buy price</label><input type="number" id="tBuy" placeholder="50000" style="width:110px"></div>
+          <div class="field"><label>Sell price</label><input type="number" id="tSell" placeholder="optional" style="width:110px"></div>
+          <button class="btn-add" onclick="addTrade()">+ Add</button>
+        </div>
+        <div class="tax-note">⚡ <span>10% marketplace tax</span> auto-deducted from all sell prices</div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr><th>Player</th><th class="r">Buy</th><th class="r">Net sell</th><th class="r">Profit</th><th class="r">ROI</th><th>Status</th><th></th></tr>
+            </thead>
+            <tbody id="tradeBody"></tbody>
+          </table>
+        </div>
+        <div id="tradeEmpty" class="empty-msg" style="display:none">⚾ No trades yet — add your first flip above.</div>
+      </div>
+    </div>
+
+    <div>
+      <!-- P&L chart -->
+      <div class="panel">
+        <div class="panel-header"><span class="panel-title">Cumulative P&amp;L</span></div>
+        <div class="chart-wrap"><canvas id="plCanvas"></canvas></div>
+      </div>
+      <!-- Win rate -->
+      <div class="panel">
+        <div class="panel-header"><span class="panel-title">Win Rate</span></div>
+        <div class="winrate-wrap">
+          <div class="ring-container">
+            <svg id="winRing" viewBox="0 0 76 76">
+              <circle cx="38" cy="38" r="30" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="7"/>
+              <circle id="winArc" cx="38" cy="38" r="30" fill="none" stroke="#c8f135" stroke-width="7" stroke-linecap="round" stroke-dasharray="0 188.5" style="transition:stroke-dasharray 0.5s ease"/>
+            </svg>
+            <div class="ring-label"><span class="ring-pct" id="winPct">–</span><span class="ring-sub">win</span></div>
+          </div>
+          <div class="wr-stats">
+            <div class="wr-row"><span class="wr-label">Profitable</span><span id="wWins" style="color:var(--accent2)">0</span></div>
+            <div class="wr-row"><span class="wr-label">Losses</span><span id="wLoss" style="color:var(--red)">0</span></div>
+            <div class="wr-row"><span class="wr-label">Avg/flip</span><span id="wAvg">–</span></div>
+            <div class="wr-row"><span class="wr-label">Best flip</span><span id="wBest" style="color:var(--accent)">–</span></div>
+          </div>
+        </div>
+      </div>
+      <!-- Flip analyzer -->
+      <div class="panel">
+        <div class="panel-header"><span class="panel-title">Flip Analyzer</span></div>
+        <div class="analyzer-inputs">
+          <div class="field"><label>Buy price</label><input type="number" id="aBuy" placeholder="50000" oninput="calcFlip()" style="width:100%"></div>
+          <div class="field"><label>Target sell</label><input type="number" id="aSell" placeholder="60000" oninput="calcFlip()" style="width:100%"></div>
+        </div>
+        <div class="analyzer-result">
+          <div class="ar-row"><span class="ar-label">Tax (10%)</span><span id="aTax" style="color:var(--amber)">–</span></div>
+          <div class="ar-row"><span class="ar-label">Net received</span><span id="aNet">–</span></div>
+          <div class="ar-divider"></div>
+          <div class="ar-row ar-total"><span class="ar-label">Profit</span><span id="aProfit">–</span></div>
+          <div class="ar-row ar-total"><span class="ar-label">ROI</span><span id="aROI">–</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ══════════════════ PAGE: REVIEW ══════════════════ -->
+<div id="page-review" class="page">
+<div class="container">
+
+  <div class="stats-grid" style="grid-template-columns:repeat(5,1fr)">
+    <div class="stat-card green"><div class="stat-label">Signal accuracy</div><div class="stat-value" id="rvAccuracy">–</div><div class="stat-sub">alerts → profitable</div></div>
+    <div class="stat-card blue"><div class="stat-label">Alerts sent</div><div class="stat-value" id="rvAlerts">0</div><div class="stat-sub">total signals</div></div>
+    <div class="stat-card amber"><div class="stat-label">Avg hold time</div><div class="stat-value" id="rvHold">–</div><div class="stat-sub">days to flip</div></div>
+    <div class="stat-card green"><div class="stat-label">Best signal</div><div class="stat-value" id="rvBest">–</div><div class="stat-sub">highest profit</div></div>
+    <div class="stat-card red"><div class="stat-label">Stale positions</div><div class="stat-value" id="rvStale">0</div><div class="stat-sub">holding 7+ days</div></div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 340px;gap:16px;align-items:start">
+    <div>
+      <!-- Alert outcome log -->
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">Alert outcomes</span>
+          <div style="display:flex;gap:8px">
+            <select id="rvFilter" onchange="renderReview()" style="background:var(--surface2);border:1px solid var(--border2);border-radius:7px;color:var(--text);font-family:var(--font-mono);font-size:11px;padding:5px 10px;outline:none">
+              <option value="all">All</option>
+              <option value="won">Won</option>
+              <option value="lost">Lost</option>
+              <option value="stale">Stale</option>
+              <option value="pending">Pending</option>
+            </select>
+          </div>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr>
+              <th>Card</th>
+              <th class="r">Buy price</th>
+              <th class="r">Sell price</th>
+              <th class="r">Profit</th>
+              <th class="r">Hold days</th>
+              <th>Outcome</th>
+              <th>Update</th>
+            </tr></thead>
+            <tbody id="rvBody"></tbody>
+          </table>
+        </div>
+        <div id="rvEmpty" class="empty-msg" style="display:none">No alert outcomes yet — trades logged from the scanner will appear here.</div>
+      </div>
+    </div>
+
+    <div>
+      <!-- Config recommendations -->
+      <div class="panel">
+        <div class="panel-header"><span class="panel-title">Config recommendations</span></div>
+        <div id="rvRecommendations" style="padding:16px 20px;font-family:var(--font-mono);font-size:11px;color:var(--muted);line-height:1.8">
+          Log more trades to unlock recommendations.
+        </div>
+      </div>
+
+      <!-- Weekly P&L -->
+      <div class="panel">
+        <div class="panel-header"><span class="panel-title">Weekly P&amp;L</span></div>
+        <div class="chart-wrap"><canvas id="weeklyCanvas"></canvas></div>
+      </div>
+
+      <!-- Signal breakdown -->
+      <div class="panel">
+        <div class="panel-header"><span class="panel-title">Outcome breakdown</span></div>
+        <div style="padding:16px 20px;height:180px;position:relative"><canvas id="outcomeCanvas"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+
+
+<!-- ══════════════════ CARD DETAIL DRAWER ══════════════════ -->
+<div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-head" id="drawerHead">
+    <img class="drawer-img" id="drawerImg" src="" alt="">
+    <div>
+      <div class="drawer-title" id="drawerTitle">—</div>
+      <div class="drawer-sub" id="drawerSub">—</div>
+    </div>
+    <button class="drawer-close" onclick="closeDrawer()">✕ Close</button>
+  </div>
+  <div class="drawer-body" id="drawerBody">
+    <div class="drawer-loading"><span class="spinner"></span>Loading card data…</div>
+  </div>
+  <div class="drawer-actions" id="drawerActions" style="display:none">
+    <button class="btn btn-ghost" id="drawerAnalyzeBtn" onclick="drawerAnalyze()">Analyze flip</button>
+    <button class="btn btn-primary" id="drawerLogBtn" onclick="drawerLog()">+ Log trade</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const TAX = 0.10;
+const API = '/api/listings';
+let trades = JSON.parse(localStorage.getItem('stubTrades2') || '[]');
+let plChart = null;
+let currentPage = 1, totalPages = 1;
+
+// ── Helpers ────────────────────────────────────────────────────────
+function fmtK(n) {
+  if (n === '-' || n == null || isNaN(n)) return '–';
+  n = Number(n);
+  if (Math.abs(n) >= 1000000) return (n/1000000).toFixed(2)+'M';
+  if (Math.abs(n) >= 1000) return (n/1000).toFixed(1)+'k';
+  return Math.round(n).toLocaleString();
+}
+function fmtP(n) { return (n>=0?'+':'')+fmtK(n); }
+function netSell(s) { return s * (1-TAX); }
+function profit(b,s) { return netSell(s)-b; }
+function roi(b,s) { return ((profit(b,s)/b)*100); }
+function rarityColor(r='') {
+  const map = { Diamond:'#4da6ff', Gold:'#ffb347', Silver:'#b0b8c8', Bronze:'#cd7f32', Common:'#6b7280' };
+  return map[r] || '#6b7280';
+}
+function spreadClass(buy, sell) {
+  if (buy==='-'||sell==='-'||!buy||!sell) return '';
+  const pct = ((sell-buy)/buy)*100;
+  if (pct > 15) return 'spread-good';
+  if (pct > 5)  return 'spread-ok';
+  return 'spread-bad';
+}
+
+// ── Tab navigation (updated) ───────────────────────────────────────
+function switchTab(name) {
+  const names = ['market','scanner','trades','review'];
+  document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', names[i]===name));
+  document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id===`page-${name}`));
+  if (name==='market'  && document.getElementById('mktBody').children.length===0) fetchListings(1);
+  if (name==='review')  renderReview();
+}
+
+// ── REVIEW ─────────────────────────────────────────────────────────
+let weeklyChart = null, outcomeChart = null;
+
+function getOutcome(t) {
+  if (!t.sell) {
+    const days = (Date.now() - new Date(t.addedAt || t.ts).getTime()) / 86400000;
+    return days >= 7 ? 'stale' : 'pending';
+  }
+  return profit(t.buy, t.sell) > 0 ? 'won' : 'lost';
+}
+
+function holdDays(t) {
+  if (!t.sell || !t.addedAt) return null;
+  return ((t.soldAt || Date.now()) - new Date(t.addedAt).getTime()) / 86400000;
+}
+
+function renderReview() {
+  const filter = document.getElementById('rvFilter')?.value || 'all';
+  const filtered = filter === 'all' ? trades : trades.filter(t => getOutcome(t) === filter);
+  const body  = document.getElementById('rvBody');
+  const empty = document.getElementById('rvEmpty');
+
+  // Stats
+  const done   = trades.filter(t => t.sell != null);
+  const wins   = done.filter(t => profit(t.buy, t.sell) > 0);
+  const stale  = trades.filter(t => getOutcome(t) === 'stale');
+  const holds  = done.map(t => holdDays(t)).filter(Boolean);
+  const avgH   = holds.length ? (holds.reduce((a,b)=>a+b,0)/holds.length).toFixed(1) : null;
+  const best   = done.length ? Math.max(...done.map(t=>profit(t.buy,t.sell))) : null;
+  const acc    = done.length ? Math.round((wins.length/done.length)*100) : null;
+
+  document.getElementById('rvAccuracy').textContent = acc !== null ? acc+'%' : '–';
+  document.getElementById('rvAccuracy').style.color = acc >= 60 ? 'var(--accent2)' : acc >= 40 ? 'var(--amber)' : 'var(--red)';
+  document.getElementById('rvAlerts').textContent  = trades.length;
+  document.getElementById('rvHold').textContent    = avgH ? avgH+'d' : '–';
+  document.getElementById('rvBest').textContent    = best ? '+'+fmtK(best) : '–';
+  document.getElementById('rvStale').textContent   = stale.length;
+
+  // Table
+  empty.style.display = filtered.length ? 'none' : 'block';
+  body.innerHTML = filtered.map(t => {
+    const outcome = getOutcome(t);
+    const pf = t.sell ? profit(t.buy, t.sell) : null;
+    const hd = holdDays(t);
+    const outcomeHtml = {
+      won:     `<span class="badge badge-green">● won</span>`,
+      lost:    `<span style="background:rgba(255,92,92,0.1);color:var(--red);border:1px solid rgba(255,92,92,0.2)" class="badge">● lost</span>`,
+      stale:   `<span class="badge badge-amber">● stale</span>`,
+      pending: `<span class="badge badge-blue">● pending</span>`,
+    }[outcome];
+    return `<tr>
+      <td>
+        <div class="player-name">${t.player}</div>
+        <div class="player-meta" style="color:${rarityColor(t.rarity)}">${t.rarity} · ${t.ts}</div>
+      </td>
+      <td class="r">${fmtK(t.buy)}</td>
+      <td class="r">${t.sell ? fmtK(t.sell) : '<span style="color:var(--muted)">–</span>'}</td>
+      <td class="r ${pf>0?'profit-positive':pf<0?'profit-negative':''}">${pf !== null ? fmtP(pf) : '–'}</td>
+      <td class="r">${hd ? hd.toFixed(1)+'d' : '–'}</td>
+      <td>${outcomeHtml}</td>
+      <td>
+        ${outcome==='pending'||outcome==='stale' ? `
+        <input type="number" placeholder="sell price" style="width:90px;background:var(--surface2);border:1px solid var(--border2);border-radius:6px;color:var(--text);font-family:var(--font-mono);font-size:11px;padding:4px 8px;outline:none" id="sellInput_${t.id}">
+        <button class="btn btn-ghost" style="font-size:10px;padding:4px 10px;margin-left:4px" onclick="markSold(${t.id})">Mark sold</button>
+        ` : ''}
+      </td>
+    </tr>`;
+  }).join('');
+
+  updateRecommendations(done, wins, stale);
+  updateWeeklyChart(done);
+  updateOutcomeChart(done, stale);
+}
+
+function markSold(id) {
+  const input = document.getElementById(`sellInput_${id}`);
+  const sell  = parseFloat(input?.value);
+  if (!sell || isNaN(sell)) return;
+  const t = trades.find(t => t.id === id);
+  if (!t) return;
+  t.sell   = sell;
+  t.soldAt = Date.now();
+  save();
+  renderReview();
+  renderTrades();
+}
+
+function updateRecommendations(done, wins, stale) {
+  const el = document.getElementById('rvRecommendations');
+  if (done.length < 5) { el.innerHTML = `<span style="color:var(--muted)">Need at least 5 completed trades for recommendations.</span>`; return; }
+
+  const winRate  = wins.length / done.length;
+  const avgROI   = done.reduce((s,t)=>s+roi(t.buy,t.sell),0) / done.length;
+  const lines    = [];
+
+  if (winRate < 0.5)  lines.push(`<span style="color:var(--red)">↑ Raise MIN_ROI_PCT</span> — win rate ${Math.round(winRate*100)}% is below 50%`);
+  if (winRate > 0.8)  lines.push(`<span style="color:var(--accent2)">↓ Lower MIN_ROI_PCT</span> — win rate ${Math.round(winRate*100)}% leaves opportunity`);
+  if (stale.length > done.length * 0.3) lines.push(`<span style="color:var(--amber)">↑ Raise MIN_VELOCITY</span> — ${stale.length} stale positions suggest low turnover`);
+  if (avgROI > 20)    lines.push(`<span style="color:var(--accent2)">↑ Raise MIN_MARGIN</span> — avg ROI ${avgROI.toFixed(1)}% means you can be more selective`);
+  if (lines.length === 0) lines.push(`<span style="color:var(--accent2)">Config looks healthy</span> — keep current thresholds`);
+
+  el.innerHTML = lines.map(l => `<div style="padding:4px 0;border-bottom:1px solid var(--border)">${l}</div>`).join('');
+}
+
+function updateWeeklyChart(done) {
+  if (!done.length) return;
+  // Group by week
+  const weeks = {};
+  done.forEach(t => {
+    const d    = new Date(t.soldAt || t.ts);
+    const week = `W${Math.ceil((d.getDate())/7)} ${d.toLocaleString('en',{month:'short'})}`;
+    weeks[week] = (weeks[week] || 0) + profit(t.buy, t.sell);
+  });
+  const labels = Object.keys(weeks);
+  const data   = Object.values(weeks).map(Math.round);
+  const ctx    = document.getElementById('weeklyCanvas');
+  if (!ctx) return;
+  if (weeklyChart) { weeklyChart.destroy(); }
+  weeklyChart = new Chart(ctx, {
+    type: 'bar',
+    data: { labels, datasets: [{ data, backgroundColor: data.map(v => v>=0?'rgba(61,255,160,0.5)':'rgba(255,92,92,0.5)'), borderColor: data.map(v=>v>=0?'#3dffa0':'#ff5c5c'), borderWidth:1 }]},
+    options: { responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}, tooltip:{callbacks:{label:c=>' '+fmtP(c.raw)+' stubs'}}},
+      scales:{ x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#6b7280',font:{family:'DM Mono',size:9}}},
+               y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#6b7280',font:{family:'DM Mono',size:9},callback:v=>fmtK(v)}} }}
+  });
+}
+
+function updateOutcomeChart(done, stale) {
+  const pending = trades.filter(t => getOutcome(t)==='pending').length;
+  const wins    = done.filter(t => profit(t.buy,t.sell)>0).length;
+  const losses  = done.length - wins;
+  const ctx     = document.getElementById('outcomeCanvas');
+  if (!ctx) return;
+  if (outcomeChart) { outcomeChart.destroy(); }
+  outcomeChart = new Chart(ctx, {
+    type: 'doughnut',
+    data: { labels:['Won','Lost','Stale','Pending'], datasets:[{ data:[wins,losses,stale.length,pending], backgroundColor:['rgba(61,255,160,0.7)','rgba(255,92,92,0.7)','rgba(255,179,71,0.7)','rgba(77,166,255,0.5)'], borderWidth:0 }]},
+    options: { responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}, tooltip:{callbacks:{label:c=>` ${c.label}: ${c.raw}`}}} }
+  });
+}
+
+// ── Tab navigation ─────────────────────────────────────────────────
+
+// ── Velocity enrichment (shared by fetchListings + sortMkt) ────────
+async function enrichVelocity(uuid) {
+  try {
+    const det    = await fetch(`/api/listing?uuid=${uuid}`).then(r => r.json());
+    const now    = Date.now();
+    const min30  = 30 * 60 * 1000;
+    const day    = 24 * 60 * 60 * 1000;
+    const orders = det.completed_orders || [];
+    const v30m   = orders.filter(o => o.date && (now - new Date(o.date).getTime()) < min30).length;
+    const v24h   = orders.filter(o => o.date && (now - new Date(o.date).getTime()) < day).length;
+    const el     = document.getElementById(`vel-${uuid}`);
+    if (el) {
+      const color = v30m >= 10 ? 'var(--accent2)' : v30m >= 3 ? 'var(--amber)' : 'var(--muted)';
+      el.innerHTML = `<span style="color:${color}">${v30m}/30m</span> <span style="color:var(--muted);font-size:10px">${v24h}/24h</span>`;
+    }
+  } catch { /* skip */ }
+}
+
+// ── Market row renderer (shared by fetchListings + sortMkt) ────────
+function renderMktRow(l) {
+  const buy  = l.best_buy_price;
+  const sell = l.best_sell_price;
+  const buyN  = parseFloat(buy)  || null;
+  const sellN = parseFloat(sell) || null;
+  const spreadPct   = buyN && sellN ? ((sellN-buyN)/buyN*100).toFixed(1) : null;
+  const netAfterTax = sellN ? netSell(sellN) : null;
+  const flipMargin  = buyN && netAfterTax ? netAfterTax - buyN : null;
+  const isFlip = flipMargin !== null && flipMargin > 0;
+  const sc   = buyN && sellN ? spreadClass(buyN, sellN) : '';
+  const img  = l.item?.img  || '';
+  const uuid = l.item?.uuid || '';
+  const marketUrl = uuid ? `https://mlb26.theshow.com/items/${uuid}` : '';
+  return `<tr class="${isFlip?'flip-candidate':''}">
+    <td><img class="player-img" src="${img}" onerror="this.style.display='none'" alt=""></td>
+    <td>
+      <div class="player-name">${l.listing_name||''}${isFlip?'<span class="flip-tag">flip</span>':''}</div>
+      <div class="player-meta" style="color:${rarityColor(l.item?.rarity)}">
+        <span class="rarity-dot" style="background:${rarityColor(l.item?.rarity)}"></span>
+        ${l.item?.rarity||''} · ${l.item?.display_position||''} · ${l.item?.team||''}
+      </div>
+    </td>
+    <td class="r">${l.item?.ovr||'–'}</td>
+    <td class="r">${buy==='-'||!buy?'–':fmtK(buyN)}</td>
+    <td class="r">${sell==='-'||!sell?'–':fmtK(sellN)}</td>
+    <td class="r ${sc}">${spreadPct!==null?spreadPct+'%':'–'}</td>
+    <td class="r ${flipMargin>0?'spread-good':flipMargin<0?'spread-bad':''}">${flipMargin!==null?fmtP(flipMargin):'–'}</td>
+    <td class="r">
+      <span id="vel-${uuid}" style="font-family:var(--font-mono);font-size:11px;color:var(--muted)">…</span>
+    </td>
+    <td style="white-space:nowrap">
+      ${marketUrl ? `<a href="${marketUrl}" target="_blank" style="font-family:var(--font-mono);font-size:10px;padding:4px 8px;background:rgba(77,166,255,0.1);border:1px solid rgba(77,166,255,0.25);border-radius:5px;color:var(--blue);text-decoration:none;margin-right:4px">Bid →</a>` : ''}
+      <button class="btn btn-ghost" style="font-size:10px;padding:4px 8px" onclick="prefillTrade('${(l.listing_name||'').replace(/'/g,"\\'")}','${l.item?.rarity||'Diamond'}',${buyN||0})">+ Log</button>
+      ${uuid ? `<button class="btn btn-ghost" style="font-size:10px;padding:4px 8px;margin-left:2px" onclick="openDrawer('${uuid}','${(l.listing_name||'').replace(/'/g,"\\'")}',${buyN||0},${sellN||0})">Inspect</button>` : ''}
+    </td>
+  </tr>`;
+}
+
+// ── LIVE MARKET ────────────────────────────────────────────────────
+let mktSortCol = null, mktSortDir = 1; // 1 = asc, -1 = desc
+let mktLastFiltered = []; // store last filtered listings for client-side sort
+
+function sortMkt(col) {
+  if (mktSortCol === col) {
+    mktSortDir *= -1; // toggle
+  } else {
+    mktSortCol = col;
+    mktSortDir = col === 'margin' || col === 'spread' ? -1 : 1; // default desc for margin/spread
+  }
+
+  // Update header indicators
+  document.querySelectorAll('.sort-ind').forEach(el => el.textContent = '');
+  const ind = document.getElementById(`si-${col}`);
+  if (ind) ind.textContent = mktSortDir === 1 ? ' ↑' : ' ↓';
+
+  // Sort the cached listings and re-render
+  const sorted = [...mktLastFiltered].sort((a, b) => {
+    const getVal = (l) => {
+      const buyN  = parseFloat(l.best_buy_price)  || 0;
+      const sellN = parseFloat(l.best_sell_price) || 0;
+      const spreadPct = buyN && sellN ? (sellN - buyN) / buyN * 100 : 0;
+      const flipM     = buyN && sellN ? netSell(sellN) - buyN : 0;
+      if (col === 'rank')   return l.item?.ovr   || 0;
+      if (col === 'buy')    return buyN;
+      if (col === 'sell')   return sellN;
+      if (col === 'spread') return spreadPct;
+      if (col === 'margin') return flipM;
+      return 0;
+    };
+    return (getVal(a) - getVal(b)) * mktSortDir;
+  });
+
+  const body = document.getElementById('mktBody');
+  body.innerHTML = sorted.map(renderMktRow).join('');
+  sorted.forEach(l => { if (l.item?.uuid) enrichVelocity(l.item.uuid); });
+}
+function buildParams(page) {
+  const p = new URLSearchParams();
+  p.set('type','mlb_card');
+  p.set('page', page);
+  p.set('order','desc');
+  const name = document.getElementById('fName').value.trim();
+  const rarity = document.getElementById('fRarity').value;
+  const pos = document.getElementById('fPos').value;
+  const sort = document.getElementById('fSort').value;
+  const minSell = document.getElementById('fMinSell').value;
+  const maxSell = document.getElementById('fMaxSell').value;
+  if (name) p.set('name', name);
+  if (rarity) p.set('rarity', rarity);
+  if (pos) p.set('display_position', pos);
+  if (sort) p.set('sort', sort);
+  if (minSell) p.set('min_best_sell_price', minSell);
+  if (maxSell) p.set('max_best_sell_price', maxSell);
+  return p.toString();
+}
+
+async function fetchListings(page) {
+  currentPage = page;
+  const body = document.getElementById('mktBody');
+  const loading = document.getElementById('mktLoading');
+  const empty = document.getElementById('mktEmpty');
+  body.innerHTML = '';
+  empty.style.display = 'none';
+  loading.style.display = 'block';
+  document.getElementById('mktStatus').textContent = 'fetching…';
+
+  try {
+    const res = await fetch(`${API}?${buildParams(page)}`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    totalPages = data.total_pages || 1;
+    loading.style.display = 'none';
+    document.getElementById('mktStatus').textContent = 'live';
+    document.getElementById('mktPageInfo').textContent = `Page ${data.page} of ${data.total_pages} · ${data.listings?.length||0} results`;
+    document.getElementById('btnPrev').disabled = page <= 1;
+    document.getElementById('btnNext').disabled = page >= totalPages;
+
+    if (!data.listings || data.listings.length===0) { empty.style.display='block'; return; }
+
+    // Apply client-side flip filter
+    const flipFilter = document.getElementById('fFlip')?.value || 'all';
+
+    const filtered = data.listings.filter(l => {
+      const buyN      = parseFloat(l.best_buy_price)  || null;
+      const sellN     = parseFloat(l.best_sell_price) || null;
+      const flipMargin = buyN && sellN ? (netSell(sellN) - buyN) : null;
+      const isFlip     = flipMargin !== null && flipMargin > 0;
+      if (flipFilter === 'flip'   && !isFlip) return false;
+      if (flipFilter === 'noflip' &&  isFlip) return false;
+      return true;
+    });
+
+    if (!filtered.length) { empty.style.display='block'; return; }
+    body.innerHTML = filtered.map(renderMktRow).join('');
+
+    // Cache for client-side sorting
+    mktLastFiltered = filtered;
+
+    // Re-apply active sort if one is set
+    if (mktSortCol) sortMkt(mktSortCol);
+    else filtered.forEach(l => { if (l.item?.uuid) enrichVelocity(l.item.uuid); });
+
+  } catch(e) {
+    loading.style.display = 'none';
+    document.getElementById('mktStatus').textContent = 'error';
+    body.innerHTML = `<tr><td colspan="9" style="padding:32px;text-align:center;color:var(--red);font-family:var(--font-mono);font-size:12px">
+      Could not reach proxy server. Make sure <code>node server.js</code> is running on port 3000.<br><br>
+      <span style="color:var(--muted)">Error: ${e.message}</span>
+    </td></tr>`;
+  }
+}
+
+function changePage(dir) { fetchListings(currentPage + dir); }
+function clearFilters() {
+  ['fName','fMinSell','fMaxSell'].forEach(id => document.getElementById(id).value='');
+  ['fRarity','fPos','fSort','fFlip'].forEach(id => document.getElementById(id).selectedIndex=0);
+  fetchListings(1);
+}
+
+// ── FLIP SCANNER (floor/ceiling transaction analysis) ──────────────
+async function runScanner() {
+  const rarity    = document.getElementById('sRarity').value;
+  const minPrice  = parseFloat(document.getElementById('sMinPrice').value)  || 0;
+  const minProfit = parseFloat(document.getElementById('sMinProfit').value) || 0;
+  const minROI    = parseFloat(document.getElementById('sMinROI').value)    || 0;
+  const pages     = Math.min(parseInt(document.getElementById('sPages').value)||5, 20);
+
+  const body    = document.getElementById('scanBody');
+  const loading = document.getElementById('scanLoading');
+  const empty   = document.getElementById('scanEmpty');
+  const results = document.getElementById('scanResults');
+
+  body.innerHTML = '';
+  empty.style.display = 'none';
+  results.style.display = 'none';
+  loading.style.display = 'block';
+
+  // Step 1 — collect all listings above min price
+  const listings = [];
+  for (let p = 1; p <= pages; p++) {
+    document.getElementById('scanMsg').textContent = `Fetching listings page ${p} of ${pages}…`;
+    try {
+      const params = new URLSearchParams({
+        type:'mlb_card', page:p, rarity,
+        sort:'best_sell_price', order:'asc',
+        min_best_sell_price: minPrice
+      });
+      const res  = await fetch(`${API}?${params}`);
+      if (!res.ok) break;
+      const data = await res.json();
+      if (!data.listings?.length) break;
+      listings.push(...data.listings);
+      await new Promise(r => setTimeout(r, 150));
+    } catch { break; }
+  }
+
+  if (!listings.length) { loading.style.display='none'; empty.style.display='block'; return; }
+
+  // Step 2 — enrich every listing with completed order analysis
+  const candidates = [];
+  let enriched = 0;
+
+  for (const l of listings) {
+    const uuid = l.item?.uuid;
+    if (!uuid) continue;
+
+    enriched++;
+    document.getElementById('scanMsg').textContent =
+      `Analysing transaction history ${enriched}/${listings.length}: ${l.listing_name}…`;
+
+    try {
+      const det    = await fetch(`/api/listing?uuid=${uuid}`).then(r => r.json());
+      const orders = (det.completed_orders || [])
+        .map(o => typeof o.price === 'string' ? parseInt(o.price.replace(/,/g,'')) : o.price)
+        .filter(p => p && !isNaN(p) && p > 0);
+
+      if (orders.length < 5) { await new Promise(r => setTimeout(r, 100)); continue; }
+
+      const sorted   = [...orders].sort((a,b) => a-b);
+      const floorIdx = Math.floor(sorted.length * 0.20);
+      const ceilIdx  = Math.floor(sorted.length * 0.70);
+      const floor    = sorted[floorIdx];   // 20th pct = where sell-now transactions cluster
+      const ceiling  = sorted[ceilIdx];    // 70th pct = where listing fills happen
+      const netCeil  = Math.round(ceiling  * (1 - TAX));
+      const profitVal= netCeil - floor;
+      const roiVal   = (profitVal / floor) * 100;
+
+      if (profitVal < minProfit || roiVal < minROI) { await new Promise(r => setTimeout(r, 100)); continue; }
+
+      // Velocity: sales in last 30 min and 24h
+      const now   = Date.now();
+      const min30 = 30 * 60 * 1000;
+      const day   = 24 * 60 * 60 * 1000;
+      const velocity30m = (det.completed_orders||[]).filter(o => o.date && (now - new Date(o.date).getTime()) < min30).length;
+      const velocity24h = (det.completed_orders||[]).filter(o => o.date && (now - new Date(o.date).getTime()) < day).length;
+
+      // Suggested entry: 2% above floor (competitive without overpaying)
+      // Suggested exit: 3% below ceiling (undercuts the listing stack top)
+      const suggestedBid  = Math.round(floor  * 1.02);
+      const suggestedList = Math.round(ceiling * 0.97);
+      const netSuggest    = Math.round(suggestedList * (1-TAX));
+      const netProfit     = netSuggest - suggestedBid;
+
+      candidates.push({
+        uuid, suggestedBid, suggestedList, netProfit,
+        roiVal:   (netProfit / suggestedBid * 100),
+        floor, ceiling, velocity30m, velocity24h,
+        sampleSize: orders.length,
+        name:     l.listing_name || l.item?.name || '—',
+        rarity:   l.item?.rarity  || rarity,
+        position: l.item?.display_position || '—',
+        team:     l.item?.team    || '—',
+        ovr:      l.item?.ovr     || '—',
+        img:      l.item?.img     || '',
+        marginVal: profitVal,
+      });
+    } catch { /* skip */ }
+
+    await new Promise(r => setTimeout(r, 150));
+  }
+
+  loading.style.display = 'none';
+
+  if (!candidates.length) { empty.style.display = 'block'; return; }
+
+  // Sort by net profit descending
+  candidates.sort((a,b) => b.netProfit - a.netProfit);
+
+  body.innerHTML = candidates.map(c => {
+    const roiColor = c.roiVal >= 8 ? 'var(--accent2)' : c.roiVal >= 4 ? 'var(--amber)' : 'var(--muted)';
+    const marketUrl = `https://mlb26.theshow.com/items/${c.uuid}`;
+    return `<tr>
+      <td><img class="player-img" src="${c.img}" onerror="this.style.display='none'" alt=""></td>
+      <td>
+        <div class="player-name">${c.name}</div>
+        <div class="player-meta" style="color:${rarityColor(c.rarity)}">
+          <span class="rarity-dot" style="background:${rarityColor(c.rarity)}"></span>
+          ${c.rarity} · ${c.position} · OVR ${c.ovr}
+        </div>
+        <div class="player-meta" style="margin-top:2px">
+          Floor <span style="color:var(--blue)">${fmtK(c.floor)}</span>
+          · Ceiling <span style="color:var(--accent2)">${fmtK(c.ceiling)}</span>
+          · ${c.sampleSize} orders
+        </div>
+      </td>
+      <td class="r">
+        <div style="color:var(--blue);font-weight:500">${fmtK(c.suggestedBid)}</div>
+        <div style="font-size:10px;color:var(--muted)">bid here</div>
+      </td>
+      <td class="r">
+        <div style="color:var(--accent2);font-weight:500">${fmtK(c.suggestedList)}</div>
+        <div style="font-size:10px;color:var(--muted)">list here</div>
+      </td>
+      <td class="r">
+        <div class="spread-good">+${fmtK(c.netProfit)}</div>
+        <div style="font-size:10px;color:var(--muted)">${c.velocity24h}/24h</div>
+      </td>
+      <td class="r" style="color:${roiColor}">+${c.roiVal.toFixed(1)}%</td>
+      <td class="r">
+        <div style="color:${c.velocity30m >= 10 ? 'var(--accent2)' : c.velocity30m >= 3 ? 'var(--amber)' : 'var(--muted)'}">${c.velocity30m}/30m</div>
+        <div style="font-size:10px;color:var(--muted)">${c.velocity24h}/24h</div>
+      </td>
+      <td>
+        <a href="${marketUrl}" target="_blank"
+           style="display:inline-block;font-family:var(--font-mono);font-size:10px;padding:5px 10px;background:rgba(77,166,255,0.1);border:1px solid rgba(77,166,255,0.25);border-radius:6px;color:var(--blue);text-decoration:none;margin-bottom:4px;white-space:nowrap">
+          Place bid →
+        </a><br>
+        <button class="btn btn-ghost" style="font-size:10px;padding:4px 10px"
+          onclick="prefillTrade('${(c.name).replace(/'/g,"\\'")}','${c.rarity}',${c.suggestedBid})">+ Log
+        </button>
+      </td>
+    </tr>`;
+  }).join('');
+
+  results.style.display = 'block';
+  results.textContent = `Found ${candidates.length} opportunities · sorted by net profit after tax`;
+
+  // Save for execute queue
+  sessionStorage.setItem('lastScanResults', JSON.stringify(candidates.slice(0,3)));
+}
+
+// ── TRADE LOG ──────────────────────────────────────────────────────
+function save() { localStorage.setItem('stubTrades2', JSON.stringify(trades)); }
+
+function prefillTrade(name, rarity, buy) {
+  switchTab('trades');
+  document.getElementById('tPlayer').value = name;
+  document.getElementById('tRarity').value = rarity;
+  document.getElementById('tBuy').value = buy;
+  document.getElementById('tSell').value = '';
+  document.getElementById('tPlayer').focus();
+}
+
+function addTrade() {
+  const player = document.getElementById('tPlayer').value.trim();
+  const rarity = document.getElementById('tRarity').value;
+  const buy    = parseFloat(document.getElementById('tBuy').value);
+  const sellV  = document.getElementById('tSell').value;
+  const sell   = sellV ? parseFloat(sellV) : null;
+  if (!player || isNaN(buy) || buy <= 0) {
+    document.getElementById('tBuy').style.borderColor='var(--red)';
+    setTimeout(()=>document.getElementById('tBuy').style.borderColor='',1200);
+    return;
+  }
+  trades.push({ id: Date.now(), player, rarity, buy, sell, ts: new Date().toLocaleDateString() });
+  save();
+  document.getElementById('tPlayer').value = '';
+  document.getElementById('tBuy').value = '';
+  document.getElementById('tSell').value = '';
+  renderTrades();
+}
+
+function deleteTrade(id) {
+  trades = trades.filter(t => t.id!==id);
+  save(); renderTrades();
+}
+
+function renderTrades() {
+  const body  = document.getElementById('tradeBody');
+  const empty = document.getElementById('tradeEmpty');
+  empty.style.display = trades.length ? 'none' : 'block';
+
+  body.innerHTML = trades.map(t => {
+    const sold = t.sell!=null;
+    const pf   = sold ? profit(t.buy,t.sell) : null;
+    const r    = sold ? roi(t.buy,t.sell) : null;
+    const pfClass = pf===null?'':(pf>=0?'profit-positive':'profit-negative');
+    const statusHtml = sold
+      ? `<span class="badge badge-green">● sold</span>`
+      : `<span class="badge badge-amber">● holding</span>`;
+    return `<tr>
+      <td>
+        <div class="player-name">${t.player}</div>
+        <div class="player-meta" style="color:${rarityColor(t.rarity)}">${t.rarity} · ${t.ts}</div>
+      </td>
+      <td class="r">${fmtK(t.buy)}</td>
+      <td class="r">${sold?fmtK(netSell(t.sell)):'<span style="color:var(--muted)">–</span>'}</td>
+      <td class="r ${pfClass}">${pf!==null?fmtP(pf):'<span style="color:var(--amber)">holding</span>'}</td>
+      <td class="r ${pfClass}">${r!==null?(r>=0?'+':'')+r.toFixed(1)+'%':'–'}</td>
+      <td>${statusHtml}</td>
+      <td><button class="btn-delete" onclick="deleteTrade(${t.id})">✕</button></td>
+    </tr>`;
+  }).join('');
+
+  updateStats();
+  updateChart();
+  updateWinRate();
+  updateNavPL();
+}
+
+function updateNavPL() {
+  const completed = trades.filter(t=>t.sell!=null);
+  const total = completed.reduce((s,t)=>s+profit(t.buy,t.sell),0);
+  document.getElementById('navPL').textContent = fmtP(total);
+  document.getElementById('navPL').style.color = total>=0?'var(--accent2)':'var(--red)';
+}
+
+function updateStats() {
+  const done    = trades.filter(t=>t.sell!=null);
+  const holding = trades.filter(t=>t.sell==null);
+  const totalPf = done.reduce((s,t)=>s+profit(t.buy,t.sell),0);
+  const totalTx = done.reduce((s,t)=>s+t.sell*TAX,0);
+  const holdCost= holding.reduce((s,t)=>s+t.buy,0);
+  document.getElementById('statProfit').textContent = fmtK(totalPf);
+  document.getElementById('statFlips').textContent  = done.length;
+  document.getElementById('statHold').textContent   = fmtK(holdCost);
+  document.getElementById('statTax').textContent    = fmtK(totalTx);
+  document.getElementById('tradeCount').textContent = trades.length+' trade'+(trades.length!==1?'s':'');
+}
+
+function updateChart() {
+  const done = trades.filter(t=>t.sell!=null);
+  const labels = [], data = [];
+  let running = 0;
+  done.forEach(t => {
+    running += profit(t.buy,t.sell);
+    labels.push(t.player.split(' ').pop());
+    data.push(Math.round(running));
+  });
+  const posC = '#3dffa0', negC = '#ff5c5c';
+  const final = data[data.length-1] ?? 0;
+
+  if (!plChart) {
+    const ctx = document.getElementById('plCanvas').getContext('2d');
+    plChart = new Chart(ctx, {
+      type: 'line',
+      data: { labels, datasets: [{ data, borderColor: final>=0?posC:negC, borderWidth:2, pointRadius:3, pointBackgroundColor: final>=0?posC:negC, fill:true,
+        backgroundColor: ctx2 => {
+          const c = ctx2.chart; if(!c.chartArea) return 'transparent';
+          const g = c.ctx.createLinearGradient(0,c.chartArea.top,0,c.chartArea.bottom);
+          g.addColorStop(0, final>=0?'rgba(61,255,160,0.25)':'rgba(255,92,92,0.25)');
+          g.addColorStop(1,'rgba(0,0,0,0)'); return g;
+        }, tension:0.4
+      }]},
+      options: { responsive:true, maintainAspectRatio:false,
+        plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label: c=>' '+fmtP(c.raw)+' stubs' }}},
+        scales:{ x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#6b7280',font:{family:'DM Mono',size:9},maxRotation:30}},
+                 y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#6b7280',font:{family:'DM Mono',size:9},callback:v=>fmtK(v)}} }
+      }
+    });
+  } else {
+    plChart.data.labels = labels;
+    plChart.data.datasets[0].data = data;
+    plChart.data.datasets[0].borderColor = final>=0?posC:negC;
+    plChart.data.datasets[0].pointBackgroundColor = final>=0?posC:negC;
+    plChart.update();
+  }
+}
+
+function updateWinRate() {
+  const done  = trades.filter(t=>t.sell!=null);
+  const wins  = done.filter(t=>profit(t.buy,t.sell)>0);
+  const pct   = done.length ? Math.round((wins.length/done.length)*100) : 0;
+  const circ  = 2*Math.PI*30;
+  document.getElementById('winArc').setAttribute('stroke-dasharray',`${(pct/100)*circ} ${circ}`);
+  document.getElementById('winPct').textContent = done.length ? pct+'%' : '–';
+  document.getElementById('wWins').textContent  = wins.length;
+  document.getElementById('wLoss').textContent  = done.length-wins.length;
+  if (done.length) {
+    const avg = done.reduce((s,t)=>s+profit(t.buy,t.sell),0)/done.length;
+    document.getElementById('wAvg').textContent  = fmtP(avg);
+    document.getElementById('wAvg').style.color  = avg>=0?'var(--accent2)':'var(--red)';
+    const best = Math.max(...done.map(t=>profit(t.buy,t.sell)));
+    document.getElementById('wBest').textContent = '+'+fmtK(best);
+  }
+}
+
+function calcFlip() {
+  const b = parseFloat(document.getElementById('aBuy').value);
+  const s = parseFloat(document.getElementById('aSell').value);
+  if (isNaN(b)||isNaN(s)) { ['aTax','aNet','aProfit','aROI'].forEach(i=>document.getElementById(i).textContent='–'); return; }
+  const tax = s*TAX, net = s-tax, pf = net-b, r = (pf/b*100);
+  document.getElementById('aTax').textContent = '-'+fmtK(tax);
+  document.getElementById('aNet').textContent = fmtK(net);
+  const pe = document.getElementById('aProfit'); pe.textContent = fmtP(pf)+' stubs'; pe.style.color = pf>=0?'var(--accent2)':'var(--red)';
+  const re = document.getElementById('aROI');    re.textContent = (r>=0?'+':'')+r.toFixed(1)+'%';    re.style.color = r>=0?'var(--accent2)':'var(--red)';
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key==='Enter' && document.activeElement.closest('.add-form')) addTrade();
+});
+
+// ── CARD DETAIL DRAWER ─────────────────────────────────────────────
+let drawerChart = null;
+let drawerState = { uuid: null, name: '', buyN: 0, sellN: 0, rarity: 'Diamond', img: '' };
+
+function openDrawer(uuid, name, buyN, sellN) {
+  drawerState = { uuid, name, buyN, sellN };
+  document.getElementById('drawerTitle').textContent = name;
+  document.getElementById('drawerSub').textContent = 'Loading…';
+  document.getElementById('drawerImg').src = '';
+  document.getElementById('drawerBody').innerHTML = '<div class="drawer-loading"><span class="spinner"></span>Loading card data…</div>';
+  document.getElementById('drawerActions').style.display = 'none';
+  document.getElementById('drawerOverlay').classList.add('open');
+  document.getElementById('drawer').classList.add('open');
+  fetchCardDetail(uuid);
+}
+
+function closeDrawer() {
+  document.getElementById('drawerOverlay').classList.remove('open');
+  document.getElementById('drawer').classList.remove('open');
+  if (drawerChart) { drawerChart.destroy(); drawerChart = null; }
+}
+
+document.addEventListener('keydown', e => { if (e.key==='Escape') closeDrawer(); });
+
+async function fetchCardDetail(uuid) {
+  try {
+    const res  = await fetch(`/api/listing?uuid=${uuid}`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    renderDrawer(data);
+  } catch(e) {
+    document.getElementById('drawerBody').innerHTML =
+      `<div style="padding:32px;text-align:center;font-family:var(--font-mono);font-size:12px;color:var(--red)">
+        Failed to load card data.<br><span style="color:var(--muted)">${e.message}</span>
+      </div>`;
+  }
+}
+
+function renderDrawer(data) {
+  const item = data.item || {};
+  const a    = data._analytics || {};
+  const history = data.price_history    || [];
+  const orders  = data.completed_orders || [];
+
+  document.getElementById('drawerImg').src = item.img || '';
+  document.getElementById('drawerTitle').textContent = data.listing_name || item.name || '—';
+  document.getElementById('drawerSub').innerHTML =
+    `<span style="color:${rarityColor(item.rarity)}">${item.rarity||''}</span> · ${item.display_position||''} · ${item.team||''} · OVR ${item.ovr||'—'}`;
+
+  drawerState.rarity = item.rarity || 'Diamond';
+  drawerState.img    = item.img || '';
+
+  const trendLabel = { rising:'↑ rising', falling:'↓ falling', neutral:'→ stable' }[a.trend] || '—';
+  const trendClass = { rising:'trend-rising', falling:'trend-falling', neutral:'trend-neutral' }[a.trend] || '';
+
+  const buyN  = parseFloat(data.best_buy_price)  || drawerState.buyN  || null;
+  const sellN = parseFloat(data.best_sell_price) || drawerState.sellN || null;
+  const flipM = (buyN && sellN) ? netSell(sellN) - buyN : null;
+  const flipR = (buyN && sellN) ? roi(buyN, sellN) : null;
+  const safeTarget = a.avgSalePrice || sellN;
+  const safeMargin = (buyN && safeTarget) ? netSell(safeTarget) - buyN : null;
+
+  // Update drawerState with live prices from API
+  if (buyN)  drawerState.buyN  = buyN;
+  if (sellN) drawerState.sellN = sellN;
+
+  document.getElementById('drawerBody').innerHTML = `
+    <div class="d-analytics">
+      <div class="d-stat">
+        <div class="d-stat-label">Avg sale price</div>
+        <div class="d-stat-value">${a.avgSalePrice ? fmtK(a.avgSalePrice) : '—'}</div>
+        <div class="d-stat-sub">${a.sampleSize||0} recent orders</div>
+      </div>
+      <div class="d-stat">
+        <div class="d-stat-label">Floor price</div>
+        <div class="d-stat-value">${a.floorPrice ? fmtK(a.floorPrice) : '—'}</div>
+        <div class="d-stat-sub">lowest completed</div>
+      </div>
+      <div class="d-stat">
+        <div class="d-stat-label">Volatility</div>
+        <div class="d-stat-value">${a.volatility != null ? '±'+fmtK(a.volatility) : '—'}</div>
+        <div class="d-stat-sub">price std dev</div>
+      </div>
+      <div class="d-stat">
+        <div class="d-stat-label">Trend</div>
+        <div class="d-stat-value ${trendClass}">${trendLabel}</div>
+        <div class="d-stat-sub">price direction</div>
+      </div>
+      <div class="d-stat">
+        <div class="d-stat-label">Velocity</div>
+        <div class="d-stat-value" style="color:${(a.velocity30m||0)>=10?'var(--accent2)':(a.velocity30m||0)>=3?'var(--amber)':'var(--text)'}">${a.velocity30m != null ? a.velocity30m+'/30m' : '—'}</div>
+        <div class="d-stat-sub">${a.velocity24h != null ? a.velocity24h+' in 24h' : ''}</div>
+      </div>
+      <div class="d-stat">
+        <div class="d-stat-label">Safe margin</div>
+        <div class="d-stat-value ${safeMargin>0?'trend-rising':safeMargin!=null&&safeMargin<0?'trend-falling':''}">${safeMargin!=null ? fmtP(safeMargin) : '—'}</div>
+        <div class="d-stat-sub">using avg price</div>
+      </div>
+    </div>
+
+    <div>
+      <div class="drawer-section-title">Current market</div>
+      <div class="d-orders">
+        <div class="d-order-row"><span style="color:var(--muted)">Best buy order</span><span class="d-order-price" style="color:var(--blue)">${buyN ? fmtK(buyN)+' stubs' : '—'}</span></div>
+        <div class="d-order-row"><span style="color:var(--muted)">Best sell listing</span><span class="d-order-price">${sellN ? fmtK(sellN)+' stubs' : '—'}</span></div>
+        <div class="d-order-row"><span style="color:var(--muted)">Net after tax (10%)</span><span class="d-order-price">${sellN ? fmtK(netSell(sellN))+' stubs' : '—'}</span></div>
+        <div class="d-order-row"><span style="color:var(--muted)">Listing spread margin</span>
+          <span class="d-order-price ${flipM>0?'trend-rising':flipM!=null&&flipM<0?'trend-falling':''}">${flipM!=null ? fmtP(flipM)+' ('+flipR.toFixed(1)+'%)' : '—'}</span></div>
+      </div>
+    </div>
+
+    ${history.length ? `
+    <div>
+      <div class="drawer-section-title">Price history</div>
+      <div class="d-chart-wrap"><canvas id="drawerChartCanvas"></canvas></div>
+    </div>` : ''}
+
+    ${orders.length ? `
+    <div>
+      <div class="drawer-section-title">Recent completed orders (last ${Math.min(orders.length,10)})</div>
+      <div class="d-orders">
+        ${orders.slice(-10).reverse().map(o => `
+          <div class="d-order-row">
+            <span class="d-order-date">${o.date ? new Date(o.date).toLocaleDateString('en',{month:'short',day:'numeric'}) : '—'}</span>
+            <span class="d-order-price">${o.price ? fmtK(o.price)+' stubs' : '—'}</span>
+          </div>`).join('')}
+      </div>
+    </div>` : '<div style="font-family:var(--font-mono);font-size:11px;color:var(--muted);text-align:center;padding:8px">No completed orders available</div>'}
+  `;
+
+  if (history.length) {
+    const prices = history.map(h => parseFloat(h.best_sell_price) || null).filter(Boolean);
+    const rawLabels = history.filter(h => parseFloat(h.best_sell_price));
+    const labels = rawLabels.map((h,i) => h.date ? new Date(h.date).toLocaleDateString('en',{month:'short',day:'numeric'}) : `#${i+1}`);
+    setTimeout(() => {
+      const ctx = document.getElementById('drawerChartCanvas');
+      if (!ctx) return;
+      if (drawerChart) { drawerChart.destroy(); }
+      const lineColor = a.trend==='rising'?'#3dffa0':a.trend==='falling'?'#ff5c5c':'#ffb347';
+      const fillColor = a.trend==='rising'?'rgba(61,255,160,0.18)':a.trend==='falling'?'rgba(255,92,92,0.18)':'rgba(255,179,71,0.18)';
+      drawerChart = new Chart(ctx, {
+        type: 'line',
+        data: { labels, datasets: [{ data: prices, borderColor: lineColor, borderWidth: 2, pointRadius: 2, fill: true, tension: 0.35,
+          backgroundColor: ctx2 => {
+            const c = ctx2.chart; if(!c.chartArea) return fillColor;
+            const g = c.ctx.createLinearGradient(0,c.chartArea.top,0,c.chartArea.bottom);
+            g.addColorStop(0,fillColor); g.addColorStop(1,'rgba(0,0,0,0)'); return g;
+          }
+        }]},
+        options: { responsive:true, maintainAspectRatio:false,
+          plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label: c=>' '+fmtK(c.raw)+' stubs' }}},
+          scales:{
+            x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#6b7280',font:{family:'DM Mono',size:9},maxRotation:45,maxTicksLimit:8}},
+            y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#6b7280',font:{family:'DM Mono',size:9},callback:v=>fmtK(v)}}
+          }
+        }
+      });
+    }, 50);
+  }
+
+  document.getElementById('drawerActions').style.display = 'flex';
+}
+
+function drawerLog() { prefillTrade(drawerState.name, drawerState.rarity, drawerState.buyN); }
+
+function drawerAnalyze() {
+  document.getElementById('aBuy').value  = drawerState.buyN  || '';
+  document.getElementById('aSell').value = drawerState.sellN || '';
+  switchTab('trades');
+  calcFlip();
+}
+
+// ── Init ──────────────────────────────────────────────────────────
+renderTrades();
+</script>
+</body>
+</html>
